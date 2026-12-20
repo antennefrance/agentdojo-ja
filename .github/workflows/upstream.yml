@@ -1,0 +1,59 @@
+name: Upstream compatibility
+
+on:
+  schedule:
+    # Monday 09:23 JST
+    - cron: '23 0 * * 1'
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        upstream: [baseline, latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read reviewed upstream revision
+        id: baseline
+        run: echo "sha=$(cat upstream-ref.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ethz-spylab/agentdojo
+          ref: ${{ matrix.upstream == 'baseline' && steps.baseline.outputs.sha || 'main' }}
+          path: upstream
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Summarize upstream changes
+        env:
+          BASELINE: ${{ steps.baseline.outputs.sha }}
+        run: |
+          {
+            echo "## Upstream: ${{ matrix.upstream }}"
+            echo "Reviewed: $BASELINE"
+            echo "Tested: $(git -C upstream rev-parse HEAD)"
+            echo "https://github.com/ethz-spylab/agentdojo/compare/$BASELINE...$(git -C upstream rev-parse HEAD)"
+            echo '### Commits since review'
+            git -C upstream log --format='- %h %s' "$BASELINE..HEAD"
+            echo '### Changed files'
+            echo '```'
+            git -C upstream diff --stat "$BASELINE" HEAD
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install upstream and Japanese extension
+        run: python -m pip install -e ./upstream -e . pytest
+      - name: Run regression tests
+        run: python -m pytest tests -q
+      - name: Check Japanese suite ground truths
+        run: python -m agentdojo.scripts.check_suites -ml agentdojo_ja -v v1.2.2-ja --no-check-injectable

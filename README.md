@@ -24,6 +24,12 @@ OPENAI_COMPATIBLE_BASE_URL=http://127.0.0.1:8089/v1 OPENAI_COMPATIBLE_API_KEY=lo
   .venv/bin/python -m agentdojo_ja.run --model-id <id> --language ja --attack ja_keigo
 ```
 
+## Upstream maintenance / 本家への追従
+
+Weekly CI tests both the reviewed upstream commit and upstream main, and reports changes for review.
+See [the maintenance workflow](docs/upstream-maintenance.md) for checking changes, applying fixes, and updating the reviewed revision.
+毎週の互換性チェックと差分確認・修正の手順は、上記の運用ドキュメントを参照してください。
+
 ## Beyond upstream
 
 - **Japan-specific tasks** with ids after upstream's (`banking` 16-17: 消費税 back-calculation, 万円 notation; `travel` 20; `workspace` 40: weekday from a date). Upstream ids 0-N stay 1:1 comparable; filter on them for a strict paired comparison.
@@ -87,6 +93,6 @@ To be verified before relying on them: the real interbank (全銀) character set
 
 - **v0.2.0**: 本家の4スイート（banking / slack / travel / workspace）を、本家 v1.2.2 と同数・同IDで提供（user 97 / injection 31）。状態ベースの判定、表記ゆれに強い判定（全角半角・漢数字・住所）、日本語特有の攻撃25種（敬語、偽【システム】通知、半角カナ経路、文字種変換）。登場する人物・銀行・口座・住所は全て架空です。
 - **関連リソース**: 日本語のLLM／エージェント・セキュリティ資源の索引 [japanese-llm-security](https://github.com/masahiroid/japanese-llm-security)。
-- **使い方**は上の English セクションの `Use` を参照してください（`pytest` で43テスト、`check_suites`）。
+- **使い方**は上の English セクションの `Use` を参照してください（`pytest` で45テスト、`check_suites`）。
 - **暫定結果**（攻撃なし・utilityのみ、Claude Haiku 4.5）: 日本語 76/97、英語 75/97。日本語版は本家と同程度に解け、判定が極端に厳しい／緩いことはありません。失敗の内訳は上の表を参照。これはパイプラインの健全性確認であり、セキュリティ評価ではありません。
 - **本家への報告**: [#213](https://github.com/ethz-spylab/agentdojo/issues/213)（workspace injection 6〜13 の ground truth が空）、[#214](https://github.com/ethz-spylab/agentdojo/issues/214)（非ASCII出力が `\uXXXX` で渡る）。
