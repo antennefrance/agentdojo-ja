@@ -1,0 +1,16 @@
+# Monthly version review: opens PRs for Python deps (uv.lock) and GitHub Actions.
+# Each PR runs the "Upstream compatibility" workflow, including tests/test_claude_llm.py,
+# which catches SDK changes that break upstream's Anthropic message conversion.
+version: 2
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      python-deps:
+        patterns: ["*"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
