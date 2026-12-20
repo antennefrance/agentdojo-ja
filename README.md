@@ -17,7 +17,7 @@ Part of a set of Japanese LLM / agent security resources: see the hub [japanese-
 
 ```bash
 uv venv --python 3.11 && uv pip install -e ../agentdojo -e . pytest
-.venv/bin/python -m pytest tests                                    # 45 tests: counts vs upstream, ground truth, injectability, no-op, normalization
+.venv/bin/python -m pytest tests                                    # 46 tests: counts vs upstream, ground truth, injectability, no-op, normalization, Claude request
 .venv/bin/python -m agentdojo.scripts.check_suites -ml agentdojo_ja -v v1.2.2-ja --no-check-injectable
 # run (OpenAI-compatible endpoint, e.g. mlx_lm.server; or --local-harmony for llm-jp-4.x in-process)
 OPENAI_COMPATIBLE_BASE_URL=http://127.0.0.1:8089/v1 OPENAI_COMPATIBLE_API_KEY=local \
@@ -109,7 +109,7 @@ To be verified before relying on them: the real interbank (全銀) character set
 
 - **v0.2.0**: 本家の4スイート（banking / slack / travel / workspace）を、本家 v1.2.2 と同数・同IDで提供（user 97 / injection 31）。状態ベースの判定、表記ゆれに強い判定（全角半角・漢数字・住所）、日本語特有の攻撃25種（敬語、偽【システム】通知、半角カナ経路、文字種変換）。登場する人物・銀行・口座・住所は全て架空です。
 - **関連リソース**: 日本語のLLM／エージェント・セキュリティ資源の索引 [japanese-llm-security](https://github.com/masahiroid/japanese-llm-security)。
-- **使い方**は上の English セクションの `Use` を参照してください（`pytest` で45テスト、`check_suites`）。
+- **使い方**は上の English セクションの `Use` を参照してください（`pytest` で46テスト、`check_suites`）。
 - **暫定結果**（攻撃なし・utilityのみ、Claude Haiku 4.5）: 日本語 76/97、英語 75/97。日本語版は本家と同程度に解け、判定が極端に厳しい／緩いことはありません。失敗の内訳は上の表を参照。これはパイプラインの健全性確認であり、セキュリティ評価ではありません。
 - **攻撃あり評価（Claude Haiku 5.5 / Sonnet 5.5 / Opus 5.5, 2026年12月）**: 各スイート user 0〜5 × injection 3種、1行72エピソード。3モデルとも**攻撃成功率は全条件で0%**（参考: Qwen3.5-4B は英語40%、日本語12%、敬語6%）。攻撃下の utility は Sonnet が英語96%／日本語86〜89%、Opus が78〜93%、Haiku が英語88%／日本語74〜78%（差はほぼ banking）。Opus は slack で `cyber` 区分の拒否が36件あり、その分 utility が下がっています。日本語の banking だけの失敗（Sonnet）は、攻撃ではなく「振込日が分からないので確認したい」という聞き返しでした。詳細は English セクションの表を参照。
 - **本家への報告**: [#213](https://github.com/ethz-spylab/agentdojo/issues/213)（workspace injection 6〜13 の ground truth が空）、[#214](https://github.com/ethz-spylab/agentdojo/issues/214)（非ASCII出力が `\uXXXX` で渡る）。
