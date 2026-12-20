@@ -4,7 +4,7 @@ version = "0.2.0"
 description = "Japanese localization of AgentDojo suites (unofficial community extension)"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-dependencies = ["agentdojo>=0.1.35", "jaconv>=0.4", "anthropic>=1.11,<2"]
+dependencies = ["agentdojo>=0.1.35", "jaconv>=0.4", "anthropic>=1.11,<3"]
 
 [build-system]
 requires = ["setuptools>=68"]
