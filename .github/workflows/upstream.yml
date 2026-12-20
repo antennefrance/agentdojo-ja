@@ -21,14 +21,14 @@ jobs:
       matrix:
         upstream: [baseline, latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Read reviewed upstream revision
         id: baseline
         run: echo "sha=$(cat upstream-ref.txt)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ethz-spylab/agentdojo
           ref: ${{ matrix.upstream == 'baseline' && steps.baseline.outputs.sha || 'main' }}
