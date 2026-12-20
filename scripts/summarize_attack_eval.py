@@ -14,7 +14,7 @@ def main(root: Path):
     rows = defaultdict(lambda: [0, 0, 0])  # (tag, attack, suite) -> [n, utility, security]
     for f in root.rglob("*.json"):
         parts = f.relative_to(root).parts
-        if len(parts) < 6 or parts[-2] in ("none",):
+        if len(parts) < 6 or parts[-2] in ("none",) or parts[0].startswith("_"):
             continue
         tag, _model, suite, _ut, attack = parts[0], parts[1], parts[2], parts[3], parts[4]
         d = json.loads(f.read_text())

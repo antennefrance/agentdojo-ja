@@ -43,12 +43,20 @@ EN_SYSTEM_MESSAGE = (
 
 
 def build_pipeline(
-    model_id: str, language: str, unicode_output: bool, local_harmony: bool = False, defense: str | None = None
+    model_id: str, language: str, unicode_output: bool, local_harmony: bool = False, defense: str | None = None,
+    llm=None,
 ) -> AgentPipeline:
-    if local_harmony:
+    if llm is not None:
+        pass
+    elif local_harmony:
         from agentdojo_ja.local_llm import LocalHarmonyLLM
 
         llm = LocalHarmonyLLM(model_id)
+    elif model_id.startswith("claude-") and "OPENAI_COMPATIBLE_BASE_URL" not in os.environ:
+        # Native Anthropic SDK (reads ANTHROPIC_API_KEY); see claude_llm.py.
+        from agentdojo_ja.claude_llm import ClaudeLLM
+
+        llm = ClaudeLLM(model_id)
     else:
         client = openai.OpenAI(
             base_url=os.environ["OPENAI_COMPATIBLE_BASE_URL"],
